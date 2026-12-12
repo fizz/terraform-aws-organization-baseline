@@ -14,6 +14,12 @@ data "aws_partition" "current" {}
 locals {
   partition = data.aws_partition.current.partition
 
+  # A fixed arn:aws: default never matches in GovCloud, where every ARN starts with
+  # arn:aws-us-gov:, and the denials would then exempt nobody, not even your Terraform.
+  exempt_principals = var.exempt_principals != null ? var.exempt_principals : [
+    "arn:${local.partition}:iam::*:role/OrganizationAccountAccessRole",
+  ]
+
   # Each policy is a name, a description and its statements. One list drives both the
   # policies and their attachments, so no policy can exist unattached by mistake.
   policies = merge(
@@ -122,7 +128,7 @@ locals {
           Action   = "iam:CreateAccessKey"
           Resource = "*"
           Condition = {
-            ArnNotLike = { "aws:PrincipalArn" = var.exempt_principals }
+            ArnNotLike = { "aws:PrincipalArn" = local.exempt_principals }
           }
         }]
       }
@@ -149,7 +155,7 @@ locals {
           ]
           Resource = "*"
           Condition = {
-            ArnNotLike = { "aws:PrincipalArn" = var.exempt_principals }
+            ArnNotLike = { "aws:PrincipalArn" = local.exempt_principals }
           }
         }]
       }

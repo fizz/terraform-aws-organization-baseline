@@ -95,7 +95,7 @@ GovCloud usage is billed in the paired commercial account, and its rows carry th
 
 **An encryption rule that requires the header breaks `aws s3 cp`.** S3 encrypts new objects by default, so callers rarely send the encryption header. A rule that denies a request without one denies nearly every upload. This module denies only a request that names something other than SSE-S3 or SSE-KMS, and any request over plain HTTP.
 
-**Your own pipeline is a principal too.** An SCP that denies `cloudtrail:UpdateTrail` also stops the Terraform role that manages the trail. `exempt_principals` applies to the access-key and audit-tampering policies. It cannot be empty, because an empty condition is an invalid policy. The default is the role AWS Organizations creates in each member account.
+**Your own pipeline is a principal too.** An SCP that denies `cloudtrail:UpdateTrail` also stops the Terraform role that manages the trail. `exempt_principals` applies to the access-key and audit-tampering policies. It cannot be empty, because an empty condition is an invalid policy. The default is the role AWS Organizations creates in each member account, with its ARN built for the partition the module runs in. A fixed `arn:aws:` ARN never matches in GovCloud, and the denials then exempt nobody.
 
 **An SCP over 5,120 characters is refused with an error about the whole call.** The module checks each policy at plan time. It names the one that is too long.
 

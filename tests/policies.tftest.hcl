@@ -137,6 +137,49 @@ run "exempt_principals_cannot_be_empty" {
   expect_failures = [var.exempt_principals]
 }
 
+run "default_exempt_role_matches_the_commercial_partition" {
+  command = plan
+
+  assert {
+    condition     = strcontains(aws_organizations_policy.scp["deny_audit_tampering"].content, "arn:aws:iam::*:role/OrganizationAccountAccessRole")
+    error_message = "In the aws partition the default exempts arn:aws:...:role/OrganizationAccountAccessRole."
+  }
+}
+
+run "default_exempt_role_matches_govcloud" {
+  command = plan
+
+  override_data {
+    target = data.aws_partition.current
+    values = {
+      partition = "aws-us-gov"
+    }
+  }
+
+  assert {
+    condition     = strcontains(aws_organizations_policy.scp["deny_audit_tampering"].content, "arn:aws-us-gov:iam::*:role/OrganizationAccountAccessRole")
+    error_message = "In GovCloud the default must be an arn:aws-us-gov: ARN, or the denials exempt nobody."
+  }
+
+  assert {
+    condition     = !strcontains(aws_organizations_policy.scp["deny_access_keys"].content, "arn:aws:iam")
+    error_message = "No commercial ARN may remain in a GovCloud policy."
+  }
+}
+
+run "explicit_exempt_principals_replace_the_default" {
+  command = plan
+
+  variables {
+    exempt_principals = ["arn:aws:iam::*:role/terraform-apply"]
+  }
+
+  assert {
+    condition     = !strcontains(aws_organizations_policy.scp["deny_audit_tampering"].content, "OrganizationAccountAccessRole")
+    error_message = "A caller's list replaces the default; it does not add to it."
+  }
+}
+
 run "oversized_policy_fails_at_plan" {
   command = plan
 
