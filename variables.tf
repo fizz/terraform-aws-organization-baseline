@@ -63,12 +63,12 @@ variable "deny_audit_tampering" {
 }
 
 variable "exempt_principals" {
-  description = "Principal ARNs the access-key and audit-tampering denials do not apply to. Add the role your pipeline uses to apply Terraform. The default is the role AWS Organizations creates in every new member account. The list cannot be empty, because an empty condition is an invalid policy."
+  description = "Principal ARNs the access-key and audit-tampering denials do not apply to. Add the role your pipeline uses to apply Terraform. When null, the module uses the role AWS Organizations creates in every new member account, with the ARN built for the current partition (arn:aws, arn:aws-us-gov). The list cannot be empty, because an empty condition is an invalid policy."
   type        = list(string)
-  default     = ["arn:aws:iam::*:role/OrganizationAccountAccessRole"]
+  default     = null
 
   validation {
-    condition     = length(var.exempt_principals) > 0
+    condition     = var.exempt_principals == null ? true : length(var.exempt_principals) > 0
     error_message = "exempt_principals cannot be empty."
   }
 }
