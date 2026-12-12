@@ -26,9 +26,7 @@ locals {
           Effect   = "Deny"
           Action   = "*"
           Resource = "*"
-          # A root session started by sts:AssumeRoot from the management account
-          # carries aws:AssumedRoot = true. The deny skips it, so the scoped root
-          # tasks (audit or delete root credentials, unlock a bucket policy) work.
+          # Skip sts:AssumeRoot sessions from the management account.
           Condition = {
             StringLike = { "aws:PrincipalArn" = "arn:${local.partition}:iam::*:root" }
             Null       = { "aws:AssumedRoot" = "true" }
