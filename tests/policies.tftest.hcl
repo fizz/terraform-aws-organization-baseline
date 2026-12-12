@@ -78,6 +78,19 @@ run "bedrock_survives_the_region_limit" {
   }
 }
 
+run "root_deny_skips_assumed_root_sessions" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_organizations_policy.scp["deny_root"].content).Statement :
+      s.Condition.Null["aws:AssumedRoot"] == "true"
+      if s.Sid == "DenyRootUser"
+    ])
+    error_message = "Without Null aws:AssumedRoot = true the root deny also blocks sts:AssumeRoot sessions, so root credentials cannot be audited or deleted from the management account."
+  }
+}
+
 run "uploads_without_an_encryption_header_pass" {
   command = plan
 
