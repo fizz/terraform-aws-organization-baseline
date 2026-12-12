@@ -27,7 +27,7 @@ Apply it in the organization's management account. The first apply creates the p
 
 | Policy | Effect |
 |---|---|
-| `DenyRootUser` | Nobody uses the root user in a member account |
+| `DenyRootUser` | Nobody uses the root user in a member account, except through `sts:AssumeRoot` from the management account |
 | `LimitRegions` | US regions only, with global and cross-region services exempt |
 | `S3Protection` | No plain-HTTP S3 access, and no upload that asks for an unsupported encryption |
 | `DenyBillingAndAccountChanges` | Billing, payment and account settings change only from the management account |

@@ -26,8 +26,10 @@ locals {
           Effect   = "Deny"
           Action   = "*"
           Resource = "*"
+          # Skip sts:AssumeRoot sessions from the management account.
           Condition = {
             StringLike = { "aws:PrincipalArn" = "arn:${local.partition}:iam::*:root" }
+            Null       = { "aws:AssumedRoot" = "true" }
           }
         }]
       }
